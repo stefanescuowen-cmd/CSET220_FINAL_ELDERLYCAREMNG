@@ -22,7 +22,7 @@
     --LCharcoal: #556568;
 }
 
-*{outline: 1px black solid;}
+*{outline: 0px black solid;}
 
 html
 {
@@ -100,10 +100,111 @@ header #HImg
     background-color: var(--DIvory);
 }
 
-#MM button, #STS button
+#Sidebar
 {
     display: block;
-    background-color: transparent;
+    transition: 0.5s;
+    position: fixed;
+    background-color: var(--Sage);
+    width: 100%;
+    left: 0;
+    top: 0%;
+    padding: 25px;
+    height: 100vh;
+    text-align: center;
+    font-size: 25px;
+    overflow-y: Auto;
+}
+
+#Sidebar h1
+{
+    border-bottom: dashed 5px var(--DSage);
+    padding: 50px 0px 60px 0px;
+    margin-bottom: 25px;
+}
+
+#SidebarLink
+{
+    border-bottom: 5px dashed var(--DSage);
+    padding-bottom: 15px;
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+}
+#Sidebar .LB
+{
+    height: 150px;
+    margin: 25px;
+    width: 150px;
+}
+#Sidebar a
+{
+    display: block;
+    min-height: 33px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 75px;
+    border-radius: 20px;
+    border: 5px outset var(--DSage);
+    text-align: center;
+    padding: 5px;
+    height: 100%;
+    width: 100%;
+    color: var(--Charcoal);
+    text-decoration: none;
+    background-color: var(--LSage);
+    transition: 0.25s;
+}
+#Sidebar p
+{
+    font-size: 25px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 900;
+    top: -50px;
+    right: -50%;
+    width: 0px;
+    height: 0px;
+    position: relative;
+    user-select: none;
+    justify-content: center;
+    display: flex;
+    align-self: center;
+}
+#Sidebar #CloseButtonSB
+{
+    position: absolute;
+    display: block;
+    background-color: var(--LSage);
+    width: 150px;
+    height: 150px;
+    border: none;
+    font-size: 100px;
+    font-weight: 900;
+    color: var(--DCharcoal);
+    border-radius: 12px;
+}
+#Sidebar #CloseButtonSB button
+{
+    display: block;
+    background-color: var(--LSage);
+    width: 100%;
+    height: 100%;
+    border: none;
+    font-size: 100px;
+    font-weight: 900;
+    color: var(--DCharcoal);
+    border-radius: 12px;
+}
+
+#Mini
+{
+    height: 100%;
+    text-align: center;
+}
+
+#Mini button
+{
+    display: block;
+    background-color: var(--LSage);
     width: 100%;
     height: 100%;
     border: none;
@@ -129,29 +230,26 @@ header #HImg
     background-color: var(--Sage);
 }
 
-#NL
+#Line
 {
-    border-bottom: var(--DSage) 2px dashed;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: space-evenly;
 }
-#NL, #AL
-{
-    height: 50%;
-    align-content: center;
-    justify-self: center;
-}
-#NL div, #AL div
+#Line div
 {
     display: flex;
     float: left;
     border-left: var(--DSage) 2px dashed;
-    padding: 0px 5px;
+    padding: 0px 15px;
 }
-#NL a, #AL a
+#Line a
 {
     min-height: 33px;
     font-family: Arial, Helvetica, sans-serif;
-    font-weight: 600;
-    font-size: 20px;
+    font-size: 2.5vw;
     border-radius: 20px;
     text-align: center;
     padding: 5px;
@@ -162,31 +260,47 @@ header #HImg
     background-color: var(--LSage);
     transition: 0.25s;
 }
-#NL div:first-child, #AL div:first-child
+#Line p
+{
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 900;
+    top: 15px;
+    right: 50%;
+    width: 0px;
+    height: 0px;
+    position: relative;
+    user-select: none;
+    justify-content: center;
+    display: flex;
+    align-self: center;
+}
+
+#Line div:first-child
 {
     border: none;
 }
 
-#HLink #NL .LB, #HLink #AL .LB
+#HLink #Line .LB
 {
-    border: var(--DSage) 2px dashed;
-    border-radius: 20px;
+    border: var(--DSage) 5px outset;
+    border-radius: 25px;
     padding: 1px;
     width: 100px;
+    height: 100px;
 }
 
-#MB, #MM, #STS
+#Mini
 {
     display: none;
 }
 
-#HLink a:hover
+#HLink a:hover, #Mini button:hover
 {
     transition: 0.1s;
     color: var(--LCharcoal);
     background-color: var(--Ivory);
 }
-#HLink a:active
+#HLink a:active, #Mini button:active
 {
     color: var(--DCharcoal);
     background-color: var(--DIvory);
@@ -199,57 +313,51 @@ article
 
 footer
 {
-    height: 100px;
+    padding: 25px;
+    height: 150px;
     background-color: var(--Sage);
     outline: var(--DSage) 5px solid;
 }
 
-@media screen and (max-width: 1500px)
+@media screen and (max-width: 1350px)
 {
-    #MB
-    {
-        display: block;
-    }
-
-    #AL, #NL
-    {
-        display: none;
-    }
-}
-@media screen and (max-width: 1000px)
-{
-    #MB
-    {
-        display: none;
-    }
-    #MM
-    {
-        display: block;
-        height: 100%;
-    }
-    header h1
-    {
-        font-size: 32px;
-    }
-    .Big
-    {
-        font-size: 40px;
-    }
-}
-@media screen and (max-width: 700px)
-{
-    #MM
-    {
-        display: none;
-    }
-    #STS
-    {
-        display: block;
-        position: absolute;
-        top: 150px;
-    }
     header h1
     {
         font-size: 0px;
+    }
+    header #HH1
+    {
+        width: 200px;
+    }
+    header #HLink
+    {
+        width: calc(100% - 240px);
+    }
+}
+@media screen and (max-width: 950px)
+{
+    header
+    {
+        float: none;
+        display: flex;
+        justify-content: space-between;
+    }
+    #Mini
+    {
+        display: block;
+    }
+    #Line
+    {
+        display: none;
+    }
+    header #HH1
+    {
+        width: 200px;
+        min-width: 200px;
+    }
+    header #HLink
+    {
+        width: 150px;
+        min-width: 150px;
     }
 }
