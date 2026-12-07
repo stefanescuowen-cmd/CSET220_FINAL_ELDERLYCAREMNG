@@ -18,6 +18,34 @@ class CareController extends Controller
         return view('dashboard', compact('user', 'role', 'counts'));
     }
 
+    public function roles()
+    {
+        $roles = DB::table('roles')
+            ->leftJoin('users', 'users.role_id', '=', 'roles.id')
+            ->select('roles.id', 'roles.name', 'roles.access_level', DB::raw('COUNT(users.id) as user_count'))
+            ->groupBy('roles.id', 'roles.name', 'roles.access_level')
+            ->orderByDesc('roles.access_level')
+            ->get();
+
+        return view('roles', compact('roles'));
+    }
+
+    public function createRole(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:40', 'unique:roles,name'],
+            'access_level' => ['required', 'integer', 'min:10', 'max:100'],
+        ]);
+
+        DB::table('roles')->insert([
+            ...$data,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return back()->with('status', 'Role added. Its access level controls which protected areas it can enter.');
+    }
+
     
     public function myCare(Request $request)
     {
@@ -228,6 +256,24 @@ class CareController extends Controller
         return view('patients', ['patients' => $rows, 'groups' => DB::table('patient_groups')->orderBy('name')->get()]);
     }
 
+    public function patientLookup(int $patient)
+    {
+        $record = DB::table('patients')
+            ->join('users', 'users.id', '=', 'patients.user_id')
+            ->where('patients.id', $patient)
+            ->where('users.is_active', true)
+            ->where('users.is_approved', true)
+            ->select('patients.id', 'users.first_name', 'users.last_name')
+            ->first();
+
+        abort_unless($record, 404);
+
+        return response()->json([
+            'id' => $record->id,
+            'name' => trim($record->first_name.' '.$record->last_name),
+        ]);
+    }
+
     public function assignPatientGroup(Request $request, int $patient)
     {
         $data = $request->validate(['group_id' => ['nullable', 'exists:patient_groups,id']]);
@@ -263,12 +309,45 @@ class CareController extends Controller
     {
         $actor = $this->actor($request);
         $isAdmin = $actor->role->name === 'Admin';
-        $allowedRoles = $isAdmin ? 'Supervisor,Doctor,Caregiver' : 'Doctor,Caregiver';
-        $data = $request->validate(['first_name' => ['required', 'string', 'max:60'], 'last_name' => ['required', 'string', 'max:60'], 'email' => ['required', 'email', 'unique:users,email'], 'phone' => ['nullable', 'string', 'max:25'], 'role' => ['required', 'in:'.$allowedRoles], 'employee_number' => ['nullable', 'string', 'max:30', 'unique:employees,employee_number'], 'salary' => ['nullable', 'numeric', 'min:0'], 'hire_date' => ['nullable', 'date'], 'password' => ['required', 'confirmed', 'min:8']]);
+        $roleNames = $isAdmin
+            ? DB::table('roles')->whereNotIn('name', ['Patient', 'Family Member', 'Admin'])->pluck('name')->all()
+            : ['Doctor', 'Caregiver'];
+
+        $data = $request->validate([
+            'first_name' => ['required', 'string', 'max:60'],
+            'last_name' => ['required', 'string', 'max:60'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:25'],
+            'role' => ['required', 'in:'.implode(',', $roleNames)],
+            'employee_number' => ['nullable', 'string', 'max:30', 'unique:employees,employee_number'],
+            'salary' => ['nullable', 'numeric', 'min:0'],
+            'hire_date' => ['nullable', 'date'],
+            'password' => ['required', 'confirmed', 'min:8'],
+        ]);
+
         DB::transaction(function () use ($data, $isAdmin) {
             $roleId = DB::table('roles')->where('name', $data['role'])->value('id');
-            $userId = DB::table('users')->insertGetId(['role_id' => $roleId, 'first_name' => $data['first_name'], 'last_name' => $data['last_name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null, 'password' => \Illuminate\Support\Facades\Hash::make($data['password']), 'is_approved' => true, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
-            DB::table('employees')->insert(['user_id' => $userId, 'employee_number' => $data['employee_number'] ?? null, 'salary' => $isAdmin ? ($data['salary'] ?? null) : null, 'hire_date' => $data['hire_date'] ?? null, 'created_at' => now(), 'updated_at' => now()]);
+            $userId = DB::table('users')->insertGetId([
+                'role_id' => $roleId,
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
+                'password' => Hash::make($data['password']),
+                'is_approved' => true,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            DB::table('employees')->insert([
+                'user_id' => $userId,
+                'employee_number' => $data['employee_number'] ?? null,
+                'salary' => $isAdmin ? ($data['salary'] ?? null) : null,
+                'hire_date' => $data['hire_date'] ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
         });
         return back()->with('status', 'Employee account created and activated.');
     }

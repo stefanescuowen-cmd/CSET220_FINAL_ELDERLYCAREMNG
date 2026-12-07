@@ -2,6 +2,14 @@
 
 The Laravel application implements the confirmed project workflows: account approval and role checks, patient and employee search, group and roster management, date/time based appointment scheduling, doctor meeting and prescription approval, caregiver activity tracking, missed activity reporting, family access codes, and monthly cash billing.
 
+## View and asset organization
+
+- `resources/views/layouts/app.blade.php` provides the shared Everwell header, responsive menu, alerts, and footer.
+- `resources/views/layouts/navigation.blade.php` contains role-aware navigation.
+- Page templates live directly under `resources/views/`; sign-in and registration templates are under `resources/views/auth/`.
+- The partner's editable stylesheet and menu behavior are kept in `../assets/css/style.css` and `../assets/js/script.js`. Their Laravel-served copies are `public/css/style.css` and `public/js/app.js`.
+- Selected project images are served from `public/images/`. Do not copy personal documents from the source images folder into public assets.
+
 ## Local setup
 
 Requirements: PHP 8.3+, Composer, MySQL with the `pdo_mysql` extension enabled, and Node.js/npm if you want to build frontend assets. The Laravel app uses a fresh database separate from the legacy SQL schema in the repository root.
