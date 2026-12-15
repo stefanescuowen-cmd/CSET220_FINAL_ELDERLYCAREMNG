@@ -506,6 +506,36 @@ class CareController extends Controller
         return view('report', compact('rows', 'date'));
     }
 
+        public function billing()
+    {
+        $patients = DB::table('patients')
+            ->join('users as patient_users', 'patient_users.id', '=', 'patients.user_id')
+            ->where('patient_users.is_active', true)
+            ->where('patient_users.is_approved', true)
+            ->select(
+                'patients.id',
+                'patient_users.first_name',
+                'patient_users.last_name'
+            )
+            ->orderBy('patient_users.last_name')
+            ->orderBy('patient_users.first_name')
+            ->get();
+
+        $invoices = DB::table('billing_records')
+            ->join('patients', 'patients.id', '=', 'billing_records.patient_id')
+            ->join('users as patient_users', 'patient_users.id', '=', 'patients.user_id')
+            ->select(
+                'billing_records.*',
+                'patient_users.first_name as patient_first_name',
+                'patient_users.last_name as patient_last_name'
+            )
+            ->orderByDesc('billing_records.period_start')
+            ->orderByDesc('billing_records.id')
+            ->paginate(15);
+
+        return view('billing', compact('patients', 'invoices'));
+    }
+
     public function bill(Request $request)
     {
         $data = $request->validate(['patient_id' => ['required', 'exists:patients,id']]);

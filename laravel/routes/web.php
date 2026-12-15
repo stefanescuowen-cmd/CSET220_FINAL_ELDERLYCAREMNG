@@ -41,6 +41,7 @@ Route::middleware(['auth', 'role:Admin,Supervisor,Doctor,Caregiver,Patient,Famil
     Route::get('/caregiver', [CareController::class, 'caregiver'])->middleware('role:Caregiver')->name('caregiver.home');
     Route::post('/activities/{activity}/complete', [CareController::class, 'completeActivity'])->middleware('role:Caregiver')->name('activities.complete');
     Route::get('/reports/activities', [CareController::class, 'report'])->middleware('role:Admin,Supervisor')->name('reports.activities');
+    Route::get('/billing', [CareController::class, 'billing'])->middleware('role:Admin')->name('billing.index');
     Route::post('/billing', [CareController::class, 'bill'])->middleware('role:Admin')->name('billing.generate');
     Route::post('/billing/{billing}/payments', [CareController::class, 'payment'])->middleware('role:Admin')->name('billing.payment');
 });
